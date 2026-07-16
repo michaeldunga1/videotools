@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timestamp Video</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/">Home</a>
+    </nav>
+
+    <h1>Timestamp Video</h1>
+
+    <div class="tool-description">
+      <h2 class="description-heading">What this tool does</h2>
+      <p id="description">Loading…</p>
+    </div>
+
+    <form id="form">
+      <div class="drop-zone" id="audioZone">
+        <input type="file" id="audio" name="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,audio/aac" required>
+        <div class="label">Audio track</div>
+        <div class="hint">MP3, WAV, OGG, M4A, AAC — sets total video length</div>
+        <div class="filename" id="audioName"></div>
+      </div>
+
+      <div class="drop-zone" id="photosZone">
+        <input type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+        <div class="label">Images</div>
+        <div class="hint">Select images in order — one timestamp per image</div>
+        <div class="filename" id="photosName"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="timestampMode">Timestamps indicate when each image…</label>
+        <select class="select" name="timestampMode" id="timestampMode">
+          <option value="begin">Begins (start time on timeline)</option>
+          <option value="end">Ends (end time on timeline)</option>
+        </select>
+        <p class="field-hint" id="modeHint">Each timestamp is when that image starts. The last image runs until the audio ends.</p>
+      </div>
+
+      <div class="ts-pairs-section" id="pairsSection" hidden>
+        <h2 class="ts-pairs-title">Image ↔ timestamp pairs</h2>
+        <p class="ts-pairs-sub" id="pairsSub">Enter one unique timestamp per image, less than the audio duration.</p>
+        <div id="pairsList" class="ts-pairs-list"></div>
+        <p class="ts-audio-dur" id="audioDurLabel" hidden></p>
+      </div>
+
+      <div class="mixer-settings ts-settings">
+        <label class="mixer-field">
+          <span>Resolution</span>
+          <select name="resolution" id="resolution">
+            <option value="720p">1280×720 (HD)</option>
+            <option value="1080p">1920×1080 (Full HD)</option>
+          </select>
+        </label>
+        <label class="mixer-field">
+          <span>Transition style</span>
+          <select name="transition" id="transition">
+            <option value="fade">Fade</option>
+            <option value="slide-left">Slide from left</option>
+            <option value="slide-right">Slide from right</option>
+            <option value="slide-up">Slide from bottom</option>
+            <option value="slide-down">Slide from top</option>
+            <option value="none">None (instant cut)</option>
+          </select>
+        </label>
+        <label class="mixer-field">
+          <span>Transition duration (s)</span>
+          <input class="input" type="number" name="transitionDuration" id="transitionDuration" value="0.5" min="0.1" max="5" step="0.1">
+        </label>
+      </div>
+
+      <button type="submit" id="submitBtn" disabled>Create Video</button>
+    </form>
+
+    <div id="media-players" class="media-players"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="/media-player.js"></script>
+  <script src="/timestamp-video.js"></script>
+</body>
+</html>

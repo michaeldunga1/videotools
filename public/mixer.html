@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Mixer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="mixer-body">
+  <div class="container mixer-container">
+    <nav>
+      <a href="/">Home</a>
+    </nav>
+
+    <h1>Media Mixer</h1>
+
+    <div class="tool-description">
+      <h2 class="description-heading">What this tool does</h2>
+      <p id="description">Loading…</p>
+    </div>
+
+    <form id="form">
+      <section class="mixer-section">
+        <div class="mixer-section-head">
+          <h2>Channel strips</h2>
+          <button type="button" class="mixer-btn-secondary" id="addTrackBtn">+ Add track</button>
+        </div>
+        <div class="mixer-rack-wrap">
+          <div class="mixer-rack" id="tracks"></div>
+          <div class="mixer-master" id="masterPanel"></div>
+        </div>
+      </section>
+
+      <section class="mixer-section">
+        <h2>Project output</h2>
+        <div class="mixer-settings" id="projectSettings"></div>
+      </section>
+
+      <button type="submit" class="mixer-submit" id="submitBtn" disabled>Mix &amp; Export</button>
+    </form>
+
+    <div id="media-players" class="media-players"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="/media-player.js"></script>
+  <script src="/mixer.js"></script>
+</body>
+</html>

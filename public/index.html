@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Tools</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="home">
+  <div class="container home-container">
+    <h1>Video Tools</h1>
+    <p class="subtitle">Browser-based video editing and manipulation powered by FFmpeg.</p>
+    <div id="tools"></div>
+  </div>
+
+  <script>
+    async function init() {
+      const res = await fetch('/api/tools');
+      const { tools, categories } = await res.json();
+      const container = document.getElementById('tools');
+
+      for (const category of categories) {
+        const sectionTools = tools.filter((t) => t.category === category);
+        if (!sectionTools.length) continue;
+
+        const section = document.createElement('section');
+        section.className = 'category';
+        section.innerHTML = `<h2 class="category-title">${category}</h2>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'tool-grid';
+
+        for (const tool of sectionTools) {
+          const href = tool.page || `/tool.html?id=${tool.id}`;
+          const summary = tool.summary || tool.description.match(/^[^.]+\./)?.[0] || tool.description;
+          const card = document.createElement('a');
+          card.href = href;
+          card.className = 'tool-card';
+          card.innerHTML = `<h3>${tool.title}</h3><p>${summary}</p>`;
+          grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

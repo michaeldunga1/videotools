@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Video</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/">Home</a>
+    </nav>
+
+    <h1>Video Creator</h1>
+
+    <div class="tool-description">
+      <h2 class="description-heading">What this tool does</h2>
+      <p id="description">Loading…</p>
+    </div>
+
+    <form id="form">
+      <div class="drop-zone" id="photoZone">
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" required>
+        <div class="label">Photo</div>
+        <div class="hint">JPG, PNG, WebP, or GIF</div>
+        <div class="filename" id="photoName"></div>
+      </div>
+
+      <div class="drop-zone" id="audioZone">
+        <input type="file" id="audio" name="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,audio/aac" required>
+        <div class="label">Audio</div>
+        <div class="hint">MP3, WAV, OGG, M4A, or AAC</div>
+        <div class="filename" id="audioName"></div>
+      </div>
+
+      <button type="submit" id="submitBtn" disabled>Create Video</button>
+    </form>
+
+    <div id="media-players" class="media-players"></div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="/media-player.js"></script>
+  <script>
+    const form = document.getElementById('form');
+    const photoInput = document.getElementById('photo');
+    const audioInput = document.getElementById('audio');
+    const photoZone = document.getElementById('photoZone');
+    const audioZone = document.getElementById('audioZone');
+    const photoName = document.getElementById('photoName');
+    const audioName = document.getElementById('audioName');
+    const submitBtn = document.getElementById('submitBtn');
+    const status = document.getElementById('status');
+
+    function updateState() {
+      submitBtn.disabled = !(photoInput.files.length && audioInput.files.length);
+    }
+
+    function setupDropZone(zone, input) {
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          input.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+
+    setupDropZone(photoZone, photoInput);
+    setupDropZone(audioZone, audioInput);
+
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files[0];
+      if (file) {
+        photoZone.classList.add('has-file');
+        photoName.textContent = file.name;
+        showImagePreview(file, 'Photo');
+      }
+      updateState();
+    });
+
+    audioInput.addEventListener('change', () => {
+      const file = audioInput.files[0];
+      if (file) {
+        audioZone.classList.add('has-file');
+        audioName.textContent = file.name;
+        loadMediaPlayer('audio', file, { label: 'Input audio' });
+      }
+      updateState();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearOutputPreview();
+      status.className = 'status loading';
+      status.innerHTML = '<span class="spinner"></span>Creating video…';
+      submitBtn.disabled = true;
+
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch('/api/create-video', { method: 'POST', body: formData });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+
+        const blob = await res.blob();
+        showOutputPreview(blob, 'video.mp4');
+
+        status.className = 'status success';
+        status.textContent = 'Done! Preview your result below, then click Download.';
+      } catch (err) {
+        status.className = 'status error';
+        status.textContent = err.message;
+      } finally {
+        updateState();
+      }
+    });
+
+    fetch('/api/tools')
+      .then((r) => r.json())
+      .then(({ tools }) => {
+        const tool = tools.find((t) => t.id === 'create-video');
+        if (tool) document.getElementById('description').textContent = tool.description;
+      });
+  </script>
+</body>
+</html>
